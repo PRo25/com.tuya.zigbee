@@ -80,7 +80,7 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
           [CONTROL_COMMAND.close]: 'down',
         }[command];
 
-        if (state) {
+        if (state && this.hasCapability('windowcoverings_state')) {
           this.setCapabilityValue('windowcoverings_state', state)
             .catch(err => this.error('Failed to update roller shutter state', err));
         }
@@ -99,7 +99,7 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
     zclNode.endpoints[1].clusters.tuya.on('response', handleDatapoint);
     zclNode.endpoints[1].clusters.tuya.on('reporting', handleDatapoint);
     this.registerCapabilityListener('windowcoverings_set', value => this.setPosition(value));
-    this.registerCapabilityListener('windowcoverings_state', state => this.setState(state));
+    await this._configureStateCapability(this.getSetting('has_state'));
 
     await zclNode.endpoints[1].clusters.basic
       .readAttributes(['manufacturerName', 'zclVersion', 'appVersion', 'modelId', 'powerSource'])
@@ -107,12 +107,7 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
   }
 
   async setPosition(position) {
-    const configuredMaxOpenPercentage = this.getSettings().max_open_percentage;
-    const maxOpenPercentage = Number.isFinite(configuredMaxOpenPercentage)
-      ? configuredMaxOpenPercentage
-      : 100;
-    const limitedPosition = Math.min(position, maxOpenPercentage / 100);
-    return this.writeData32(POSITION_DATAPOINT, Math.round(limitedPosition * 100));
+    return this.writeData32(POSITION_DATAPOINT, Math.round(position * 100));
   }
 
   async setState(state) {
@@ -138,6 +133,10 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
   }
 
   async onSettings({ newSettings, changedKeys }) {
+    if (changedKeys.includes('has_state')) {
+      await this._configureStateCapability(newSettings.has_state);
+    }
+
     if (changedKeys.includes('accurate_calibration')) {
       await this.writeEnum(
         ACCURATE_CALIBRATION_DATAPOINT,
@@ -172,6 +171,20 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
         QUICK_CALIBRATION_DATAPOINT,
         this.getSettings().quick_calibration_time,
       );
+    }
+  }
+
+  async _configureStateCapability(enabled) {
+    const capability = 'windowcoverings_state';
+
+    if (enabled) {
+      if (!this.hasCapability(capability)) {
+        await this.addCapability(capability);
+      }
+
+      this.registerCapabilityListener(capability, state => this.setState(state));
+    } else if (this.hasCapability(capability)) {
+      await this.removeCapability(capability);
     }
   }
 

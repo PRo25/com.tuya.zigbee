@@ -933,6 +933,23 @@ test('wall roller shutter uses the reported DP2 percentage directly', () => {
   assert.doesNotMatch(source, /100\s*-\s*value/);
 });
 
+test('wall roller shutter state controls are optional for compatibility', () => {
+  const source = fs.readFileSync(
+    path.join(root, 'drivers', 'wall_roller_shutter_switch', 'device.js'),
+    'utf8'
+  );
+  const settings = JSON.parse(fs.readFileSync(
+    path.join(root, 'drivers', 'wall_roller_shutter_switch', 'driver.settings.compose.json'),
+    'utf8'
+  ));
+  const stateSetting = settings.find(setting => setting.id === 'has_state');
+
+  assert.equal(stateSetting.value, false);
+  assert.match(stateSetting.hint.en, /Alexa/);
+  assert.match(source, /_configureStateCapability\(this\.getSetting\('has_state'\)\)/);
+  assert.match(source, /this\.hasCapability\('windowcoverings_state'\)/);
+});
+
 test('Tuya report listeners do not fire async handlers without an error boundary', () => {
   const unsafe = [];
 

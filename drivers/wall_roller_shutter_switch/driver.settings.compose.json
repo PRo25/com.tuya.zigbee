@@ -1,5 +1,18 @@
 [
   {
+    "id": "has_state",
+    "type": "checkbox",
+    "label": {
+      "en": "State control",
+      "de": "Zustandskontrolle"
+    },
+    "hint": {
+      "en": "When enabled, Up/Stop/Down controls are shown in addition to percentage controls. Some external integrations (e.g. Alexa) might not recognize the correct device type when enabled.",
+      "de": "Wenn diese Option aktiviert ist, werden zusätzlich zu den prozentualen Steuerelementen auch Auf/Stopp/Ab-Steuerelemente angezeigt. Einige externe Integrationen (z. B. Alexa) erkennen möglicherweise den Gerätetyp nicht korrekt, wenn diese Option aktiviert ist."
+    },
+    "value": false
+  },
+  {
     "id": "accurate_calibration",
     "type": "checkbox",
     "label": {
@@ -100,20 +113,5 @@
         }
       }
     ]
-  },
-  {
-    "id": "max_open_percentage",
-    "type": "number",
-    "label": {
-      "en": "Maximum open percentage",
-      "nl": "Maximale open percentage"
-    },
-    "hint": {
-      "en": "The maximum percentage the shutter can open.",
-      "nl": "Het maximale percentage dat het rolluik kan openen."
-    },
-    "value": 100,
-    "min": 0,
-    "max": 100
   }
 ]
