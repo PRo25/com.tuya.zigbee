@@ -169,7 +169,7 @@ class WallRollerShutterSwitch extends TuyaSpecificClusterDevice {
     if (changedKeys.includes('quick_calibration_time')) {
       await this.writeData32(
         QUICK_CALIBRATION_DATAPOINT,
-        this.getSettings().quick_calibration_time,
+        newSettings.quick_calibration_time,
       );
     }
   }

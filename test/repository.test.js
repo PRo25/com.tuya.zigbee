@@ -933,6 +933,19 @@ test('wall roller shutter uses the reported DP2 percentage directly', () => {
   assert.doesNotMatch(source, /100\s*-\s*value/);
 });
 
+test('wall roller shutter sends the newly selected quick calibration time', () => {
+  const source = fs.readFileSync(
+    path.join(root, 'drivers', 'wall_roller_shutter_switch', 'device.js'),
+    'utf8'
+  );
+
+  assert.match(
+    source,
+    /QUICK_CALIBRATION_DATAPOINT,\s*newSettings\.quick_calibration_time/
+  );
+  assert.doesNotMatch(source, /QUICK_CALIBRATION_DATAPOINT,\s*this\.getSettings\(\)\.quick_calibration_time/);
+});
+
 test('wall roller shutter state controls are optional for compatibility', () => {
   const source = fs.readFileSync(
     path.join(root, 'drivers', 'wall_roller_shutter_switch', 'device.js'),
