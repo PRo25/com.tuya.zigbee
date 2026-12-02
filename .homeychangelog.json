@@ -397,5 +397,8 @@
   },
   "0.3.4": {
     "en": "Fixed Smart Knob Switch actions that stopped responding after the 0.3.x update."
+  },
+  "0.3.6": {
+    "en": "Added wall roller shutter support and additional Tuya device compatibility."
   }
 }
